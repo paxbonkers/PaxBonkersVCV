@@ -9,4 +9,5 @@ void init(Plugin* p) {
 	p->addModel(modelZenon);
 	p->addModel(modelMorel);
 	p->addModel(modelParzenFX);
+	p->addModel(modelLottchen);
 }
