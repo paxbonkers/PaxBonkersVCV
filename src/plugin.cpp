@@ -10,4 +10,5 @@ void init(Plugin* p) {
 	p->addModel(modelMorel);
 	p->addModel(modelParzenFX);
 	p->addModel(modelLottchen);
+	p->addModel(modelBabel);
 }

@@ -11,3 +11,4 @@ extern Model* modelZenon;
 extern Model* modelMorel;
 extern Model* modelParzenFX;
 extern Model* modelLottchen;
+extern Model* modelBabel;

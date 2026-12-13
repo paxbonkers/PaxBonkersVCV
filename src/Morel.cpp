@@ -4,7 +4,7 @@
 #include "dsp/MorelPlayer.hpp"
 #include "dsp/MorelGrain.hpp"
 #include "dsp/MorelRecorder.hpp"
-#include "dsp/MorelWav.hpp"
+#include "dsp/WavFile.hpp"
 #include "MorelLayout.hpp"
 #include <osdialog.h>
 #include <atomic>
@@ -17,7 +17,7 @@
 // Sequencer: dsp/MorelSequencer.hpp, slicing: dsp/MorelSlicer.hpp, CUT playback: dsp/MorelPlayer.hpp,
 // GRAIN playback: dsp/MorelGrain.hpp (all Rack-independent, unit-tested).
 // Signal contract: docs/modules/Morel-Signalvertrag.md (project docs).
-// Recording modes and WAV files: dsp/MorelRecorder.hpp, dsp/MorelWav.hpp.
+// Recording modes and WAV files: dsp/MorelRecorder.hpp, dsp/WavFile.hpp.
 // Stages 1-3 done: recording MAN/CLK/LVL/RETRO, CUT and GRAIN, loading WAV files, recording saved with the patch.
 
 // Fixed memory per buffer: 60 s at 48 kHz. At higher sample rates the maximum recording time is shorter.
@@ -347,7 +347,7 @@ struct Morel : Module {
 		}
 		std::string path = system::join(createPatchStorageDirectory(), STORAGE_FILE);
 		std::string err;
-		if (!morel::writeWavFloat(path, l.data(), r.data(), b.length, (int) b.sampleRate, err))
+		if (!pbdsp::writeWavFloat(path, l.data(), r.data(), b.length, (int) b.sampleRate, err))
 			WARN("Morel: could not save %s: %s", path.c_str(), err.c_str());
 	}
 
@@ -359,8 +359,8 @@ struct Morel : Module {
 		std::lock_guard<std::mutex> lock(bufMutex);
 		int t = activeBuf.load();
 		MorelBuffer& b = bufs[t];
-		morel::WavInfo info;
-		if (!morel::readWav(path, b.left.data(), b.right.data(), capacity, info) || info.frames <= 0) {
+		pbdsp::WavInfo info;
+		if (!pbdsp::readWav(path, b.left.data(), b.right.data(), capacity, info) || info.frames <= 0) {
 			WARN("Morel: could not load %s: %s", path.c_str(), info.error.c_str());
 			return;
 		}
@@ -444,12 +444,12 @@ struct Morel : Module {
 			std::snprintf(loadError, sizeof(loadError), "load: busy (recording?)");
 			return;
 		}
-		morel::WavInfo info;
+		pbdsp::WavInfo info;
 		bool ok;
 		{
 			std::lock_guard<std::mutex> lock(bufMutex);
 			MorelBuffer& b = bufs[g];
-			ok = morel::readWav(path, b.left.data(), b.right.data(), capacity, info);
+			ok = pbdsp::readWav(path, b.left.data(), b.right.data(), capacity, info);
 			if (ok && info.frames >= (int) (MIN_REC_SECONDS * info.sampleRate)) {
 				// WAV files are scaled to +-1; Morel records +-5 V audio, so loaded files play at 5 V.
 				for (int i = 0; i < info.frames; i++) {
@@ -1033,7 +1033,8 @@ struct MorelDisplay : widget::Widget {
 				nvgBeginPath(vg);
 				nvgMoveTo(vg, sx + 0.5f, top);
 				nvgLineTo(vg, sx + 0.5f, bottom);
-				nvgStrokeColor(vg, nvgRGBA(0xff, 0xff, 0xff, 0x50));
+				// Same orange as the SENS threshold line, a little more opaque so markers stand out from the waveform
+				nvgStrokeColor(vg, nvgRGBA(0xf4, 0x7c, 0x6c, 0xd0));
 				nvgStrokeWidth(vg, 1.f);
 				nvgStroke(vg);
 				if (ex - sx > 9.f)

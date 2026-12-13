@@ -6,12 +6,23 @@ Each module has its own manual in [`docs/`](docs/) with the concept, the operati
 
 | Module | Description | Size | Manual |
 |---|---|---|---|
+| [Babel](#babel) | A 16-pad sampler that reads a picture like a punch card: columns are steps, rows are pads, every black pixel fires its pad. 633 preset glyphs and your own images. | 26 HP | [docs/Babel.md](docs/Babel.md) |
 | [Lottchen](#lottchen) | Two wavetable kicks, Lotte and Luise, from one sound core: a straight kick and one that falls between the beats, with choke, accent, drift and a duck output. | 18 HP | [docs/Lottchen.md](docs/Lottchen.md) |
 | [Parzen FX](#parzen-fx) | Drive, distortion and bit crusher in one module, in series or switched lane by lane with a trigger, with a scope in the cable colours. | 16 HP | [docs/ParzenFX.md](docs/ParzenFX.md) |
 | [Morel](#morel) | Records a moment, slices it by level and plays the slices from an 8-step sequencer, as hits or as grains. | 24 HP | [docs/Morel.md](docs/Morel.md) |
 | [Zenon](#zenon) | Polymetric percussion: two 8-step tracks with their own length and destination drive a two-oscillator percussion voice. | 36 HP | [docs/Zenon.md](docs/Zenon.md) |
 | [Lillebror](#lillebror) | Three drum voices (kick, snare, hi-hat) with wave morph and accent-shaped timbre. The little brother of Grids. | 16 HP | [docs/Lillebror.md](docs/Lillebror.md) |
 | [Escarpo](#escarpo) | Clock swing, drift and burst. Delays and ratchets clock pulses by a CV-modulated fraction of the period. | 8 HP | [docs/Escarpo.md](docs/Escarpo.md) |
+
+## Babel
+
+<p align="center">
+  <img src="docs/images/Babel-panel.png" alt="Babel module panel" width="390">
+</p>
+
+A sampler with 16 pads whose pattern is a picture. Babel reads a 16 x 16 image like a punch card: a read head moves one column per clock, and every black pixel fires the pad of its row. Read by rows or columns, forwards, backwards or ping-pong, or inverted. Choose from 633 glyphs of GNU Unifont (letters, music notation, I Ching hexagrams, chess, arrows and more) or drop your own images on the card. Load a sample per pad, or let Babel slice a loop at its hits onto all 16 pads. Samples and own images are stored in the patch. The name refers to the Tower of Babel: the module translates pictures into rhythm.
+
+[Read the Babel manual](docs/Babel.md)
 
 ## Lottchen
 
@@ -96,7 +107,9 @@ c++ -std=c++11 -O2 -Isrc tests/test_lillebror.cpp -o build/test_lillebror && ./b
 c++ -std=c++11 -O2 -Isrc tests/test_zenon_sequencer.cpp -o build/test_zenon_sequencer && ./build/test_zenon_sequencer
 c++ -std=c++11 -O2 -Isrc tests/test_zenon_voice.cpp -o build/test_zenon_voice && ./build/test_zenon_voice
 for t in sequencer slicer player grain recorder; do c++ -std=c++11 -O2 -Isrc tests/test_morel_$t.cpp -o build/test_morel_$t && ./build/test_morel_$t; done
-c++ -std=c++11 -O2 -Isrc tests/test_morel_wav.cpp -o build/test_morel_wav && ./build/test_morel_wav build   # needs a writable temp folder
+c++ -std=c++11 -O2 -Isrc tests/test_wav_file.cpp -o build/test_wav_file && ./build/test_wav_file build   # needs a writable temp folder
+c++ -std=c++11 -O2 -Isrc tests/test_transient_detect.cpp -o build/test_transient_detect && ./build/test_transient_detect
+for t in card voice; do c++ -std=c++11 -O2 -Isrc tests/test_babel_$t.cpp -o build/test_babel_$t && ./build/test_babel_$t; done
 c++ -std=c++11 -O2 -Isrc tests/test_parzen_dsp.cpp -o build/test_parzen_dsp && ./build/test_parzen_dsp
 c++ -std=c++11 -O2 -Isrc tests/test_lottchen_dsp.cpp -o build/test_lottchen_dsp && ./build/test_lottchen_dsp
 ```
@@ -112,6 +125,10 @@ The Morel panel lettering uses outlines of the fonts Inter (© The Inter Project
 The Lottchen panel lettering uses outlines of the fonts Vampiro One (© Sorkin Type Co, Reserved Font Name "Vampiro", see [res/VampiroOne-OFL.txt](res/VampiroOne-OFL.txt)) and Barlow Condensed (© The Barlow Project Authors, see [res/BarlowCondensed-OFL.txt](res/BarlowCondensed-OFL.txt)), both under the SIL Open Font License 1.1.
 
 The Parzen FX panel lettering uses outlines of the font Inter (© The Inter Project Authors, SIL Open Font License 1.1, see [res/Inter-OFL.txt](res/Inter-OFL.txt)). Its knobs and mode switch are drawn by this project (res/ParzenKnob*.svg, res/ParzenToggle_*.svg). The scope text uses the font Share Tech Mono that ships with VCV Rack; it is loaded from the Rack installation.
+
+The Babel panel lettering uses outlines of the font Instrument Sans (© The Instrument Sans Project Authors, SIL Open Font License 1.1, see [res/InstrumentSans-OFL.txt](res/InstrumentSans-OFL.txt)); the module draws its display text and pad numbers with a static instance of the same font, shipped as res/fonts/InstrumentSans-SemiBoldCond.ttf. The 633 preset images in res/Babel/ are glyphs of GNU Unifont (Roman Czyborra, Paul Hardy and contributors, https://unifoundry.com/unifont/), rendered pixel for pixel at their native 16 x 16 size: fullwidth letters, digits and punctuation, music notation, I Ching hexagrams and Tai Xuan Jing tetragrams, chess, symbols, dingbats, arrows and technical signs. GNU Unifont is dual-licensed under the SIL Open Font License 1.1 and the GNU GPL 2+ with the GNU font embedding exception.
+
+Babel decodes images with stb_image by Sean Barrett (src/third_party/stb_image.h, public domain or MIT, at your choice).
 
 Knobs, jacks, buttons, screws and lights are drawn by VCV Rack's built-in Component Library (© VCV, CC BY-NC 4.0). Their graphics are loaded from the Rack installation and are not part of this repository.
 
